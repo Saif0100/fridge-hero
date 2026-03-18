@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fridge Hero</title>
+
+<style>
+:root {
+  --bg: linear-gradient(135deg, #5f9cff, #6edcc4);
+  --card: #ffffff;
+  --text: #000;
+}
+
+body.dark {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #fff;
+}
+
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: var(--text);
+}
+
+.card {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover { opacity: 0.9; }
+
+.small-btn {
+  margin-top: 5px;
+  font-size: 14px;
+  padding: 10px;
+}
+
+.output {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 15px;
+  background: rgba(0,0,0,0.05);
+}
+
+.dish-name {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: #2e7d32;
+}
+
+.favorites {
+  margin-top: 15px;
+  text-align: left;
+}
+
+.favorite-item {
+  padding: 8px;
+  border-bottom: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🍳 Fridge Hero</h2>
+
+  <input id="ing1" placeholder="Ingredient 1">
+  <input id="ing2" placeholder="Ingredient 2">
+  <input id="ing3" placeholder="Ingredient 3">
+
+  <button onclick="generateRecipe()">Kitchen Magic ✨</button>
+  <button class="small-btn" onclick="startVoice()">🎤 Voice Input</button>
+  <button class="small-btn" onclick="toggleDark()">🌙 Toggle Dark Mode</button>
+  <button class="small-btn" onclick="saveFavorite()">❤️ Save Dish</button>
+
+  <div class="output" id="output" style="display:none;">
+    <div class="dish-name" id="dishName"></div>
+    <ul id="steps"></ul>
+  </div>
+
+  <div class="favorites" id="favorites"></div>
+</div>
+
+<script>
+function generateRecipe() {
+  const i1 = ing1.value || "Mystery";
+  const i2 = ing2.value || "Fusion";
+  const i3 = ing3.value || "Essence";
+
+  const styles = ["Delight", "Fusion", "Sensation", "Twist", "Gourmet"];
+  const dish = `${i1} ${i2} ${styles[Math.random()*styles.length|0]}`;
+
+  dishName.innerText = dish;
+
+  const stepsArr = [
+    `Blend ${i1}, ${i2}, and ${i3} together.`,
+    `Cook gently with spices until aromatic.`,
+    `Plate beautifully and serve hot.`
+  ];
+
+  steps.innerHTML = "";
+  stepsArr.forEach(s => {
+    const li = document.createElement("li");
+    li.innerText = s;
+    steps.appendChild(li);
+  });
+
+  output.style.display = "block";
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function saveFavorite() {
+  const dish = dishName.innerText;
+  if (!dish) return;
+
+  let favs = JSON.parse(localStorage.getItem("favs") || "[]");
+  favs.push(dish);
+  localStorage.setItem("favs", JSON.stringify(favs));
+  loadFavs();
+}
+
+function loadFavs() {
+  const favs = JSON.parse(localStorage.getItem("favs") || "[]");
+  favorites.innerHTML = "<h4>❤️ Favorites</h4>";
+  favs.forEach(f => {
+    const div = document.createElement("div");
+    div.className = "favorite-item";
+    div.innerText = f;
+    favorites.appendChild(div);
+  });
+}
+
+function startVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Voice not supported on this device");
+    return;
+  }
+
+  const recog = new SpeechRecognition();
+  recog.onresult = function(e) {
+    const text = e.results[0][0].transcript.split(" ");
+    ing1.value = text[0] || "";
+    ing2.value = text[1] || "";
+    ing3.value = text[2] || "";
+  };
+  recog.start();
+}
+
+loadFavs();
+</script>
+
+</body>
+</html>
